@@ -20,15 +20,16 @@ Reference:
  <Labels>
  <Expressions>
  <Pseudo operations>
+ <Macros>
 
  <Index>
 
 Website: https://taylorza.itch.io/nextbasic-inline-assembler
 
-Full documentation:
+Up-to-date documentation at:
 https://github.com/taylorza/zxn-inlineasm-doc/blob/main/README.md
 
-.asm NextBASIC inline assembler is Copyright © Chris Taylor.
+.asm NextBASIC inline assembler is Copyright (C) 2026 Chris Taylor - taylorza.
 
 ---[ ASM_INLINE ]--------------------------------------------------------------
 
@@ -322,6 +323,7 @@ See also: <LET>, <MAP>, <VAR>
  <INCBIN>          Include a binary file during assembly
  <INCLUDE>         Include a text file during assembly
  <LET>             Set the value of a NextBASIC integer variable
+ <MACRO/ENDM>      Define a macro
  <MAP>             Write a map file of symbols, values and types
  <NBRK>            Insert hardware breakpoint, triggering Next debugger
  <OPTIONS>         Select assembler configuration option
@@ -332,6 +334,7 @@ See also: <LET>, <MAP>, <VAR>
  <RELOC_START>     Mark the start of a relocation block.
  <RELOC_TABLE>     Emit a relocation table.
  <SAVENEX>         Save a block of memory as a ".nex" file.
+ <SLD>             Write a source-level debug file
  <VAR>             Declare a value which can change between passes
 
 ---[ ALIGN ]-------------------------------------------------------------------
@@ -480,6 +483,12 @@ DZ - Define Zero-terminated String(s)
 
 This is similar to DB and DC, except that each string will be terminated by a 0
 byte.
+
+Strings
+
+A string can be put in double quotes or in single quotes.  To put the quote
+character itself in a string, write it twice.  The other kind of quote needs
+nothing special, so "a'b" and 'a"b' both work.
 
 See also: <ALIGN>, <INCBIN>
 
@@ -784,6 +793,49 @@ https://wiki.specnext.dev/NEX_file_format.
 
 See also: <OUTPUT>
 
+---[ SLD ]---------------------------------------------------------------------
+
+                                       .asm inline assembler / Pseudo operations
+
+                                      SLD
+
+Write a source-level debug file:
+
+ SLD "file"
+
+Writes file in the SjASMPlus SLD version 1 format, which debuggers and other
+tools can read.  It holds the <labels> and <constants>, the memory model, and a
+trace for each instruction that is assembled.
+
+Like <MAP>, the file covers the whole of the final pass, wherever the SLD
+command is in the code.  Instructions before the SLD command are included too.
+If the assembly fails, the file may be left only partly written.
+
+Source locations
+
+ * Code from a file, or from an <INCLUDE>d file, refers to that file and
+   its line number.
+ * Code in a NextBASIC program refers to the file name BASIC and the BASIC
+   line number.
+ * Code from a <macro> refers to the line that used the macro, not to the
+   macro's definition.
+ * Instructions on one line separated by ':' each have their own trace, with
+   the same line number.
+
+What is left out
+
+The file has no <VAR> symbols, and no traces for data such as <DB, DW, DS> and
+<INCBIN>.  <BRK> and <NBRK> do have traces.
+
+Banked code
+
+For code assembled to a <BANK>, each trace names the 8K memory page that holds
+it: BANK n uses pages 2*n and 2*n+1, and the bank offset decides which of the
+two.  <ORG> changes the run address but not the page.  Without BANK, the memory
+mapping in use when .asm starts is used.
+
+See also: <MAP>
+
 ---[ VAR ]---------------------------------------------------------------------
 
                                        .asm inline assembler / Pseudo operations
@@ -812,6 +864,104 @@ calculation, this will be variable).
 
 See also: <LET>, <MAP>
 
+---[ MACROS ]------------------------------------------------------------------
+
+                                                           .asm inline assembler
+
+                                     Macros
+
+A macro gives a name to a group of instructions, so that you can use the group
+again and again.  A macro can have parameters, to give it different values each
+time it is used.
+
+Defining and using a macro
+
+Start a macro with either of these, followed by any parameter names, separated
+by commas:
+
+ name MACRO [param1[,param2[,...]]]
+ MACRO name [param1[,param2[,...]]]
+
+Put the instructions after it, and end the macro with ENDM.  Macro names and
+parameter names do not depend on case.
+
+To use the macro, write its name where an instruction would go, followed by any
+arguments, separated by commas.  A label can come before the macro name.
+
+This example is a short delay loop.  The count parameter gives the number of
+frames, and the <local label> .loop lets the macro be used more than once:
+
+  10 CLEAR $bfff
+  20 .asm
+  30 ;wait_frames macro count
+  40 ;        ld b,count
+  50 ;.loop
+  60 ;        halt
+  70 ;        djnz .loop
+  80 ;        endm
+  90 ;        org $c000
+ 100 ;        wait_frames 3
+ 110 ;        wait_frames 5
+ 120 ;        ret
+ 130 RANDOMIZE USR ($c000)
+
+Parameters and arguments
+
+ * In the macro, use each parameter by its name.
+ * An argument is put into the macro as text, so it can be a number, a
+   register, a label or an <expression> such as 2+1.
+ * An argument can hold commas inside brackets or quotes, for example
+   ld hl,(table+2) or print_str "Hello, World".
+
+Local and global labels
+
+A label that starts with '.' in the first column of the macro belongs to each
+use of the macro.  Each use gets its own copy, so a macro can hold loops and
+jumps and still be used many times.
+
+Other labels are not changed.  They are shared with the rest of the program, so
+a macro that defines a plain label such as done can be used only once.
+
+A '.' label in a macro is scoped to the macro's name, not to the label before
+the macro.  After the macro, '.' labels are again scoped to the label before it.
+
+Macros in macros
+
+A macro can use other macros, up to 4 levels deep.
+
+Limits
+
+ Item                         Limit
+ ---------------------------  ----------------------------
+ Macro name                   24 characters
+ Parameters per macro         8
+ Parameter name               15 characters
+ Argument                     31 characters
+ Local labels per macro       16, each up to 24 characters
+ Nesting                      4 levels
+
+All macros share about 12K of memory.  That is enough for about 80 macros of 15
+lines each.
+
+Rules
+
+ * A macro must be the first statement on its line.
+ * A macro cannot hold <INCLUDE>.
+ * Comments in a macro are not kept.
+ * A macro is defined even inside a false <IF> block.
+ * Macros are forgotten at the end of each assembly pass.
+
+Errors
+
+If a line from a macro has an error, the message names the macro and the line in
+it.  The lines are counted from the line after the MACRO line, for example:
+
+ Undefined symbol: macro print, line 4
+
+The BASIC line given is the line that used the macro.
+
+See also: <Labels>, <Pseudo operations>
+
 ---[ INDEX ]-------------------------------------------------------------------
 
                                                            .asm inline assembler
@@ -824,12 +974,14 @@ See also: <LET>, <MAP>
  <BRK>
  <DB>
  <DC>
+ <Debug files>
  <DS>
  <DW>
  <DZ>
  <DISPLAY>
   ELSE                    <IF ... ELSE ... ENDIF>
   ENDIF                   <IF ... ELSE ... ENDIF>
+  ENDM                    <Macros>
  <EQU>
  <Expressions>
  <File assembly>
@@ -840,6 +992,8 @@ See also: <LET>, <MAP>
  <Inline assembly>
  <Labels>
  <LET>
+  MACRO                   <Macros>
+ <Macros>
  <MAP>
  <NBRK>
  <OPTIONS>
@@ -851,5 +1005,6 @@ See also: <LET>, <MAP>
   RELOC_START             <RELOC_x (relocation table)>
   RELOC_TABLE             <RELOC_x (relocation table)>
  <SAVENEX>
+ <SLD>
  <Target locations>
  <VAR>

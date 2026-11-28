@@ -1,8 +1,8 @@
 @title .asm inline assembler
-@author Robert Franklin
+@author Robert Franklin - Additions Phoebus R Dokos/SpecNext Ltd
 @copyright Copyright (C) 2026 Chris Taylor - taylorza
-@version 0.9a
-@date 2026/10/13
+@version 1.0
+@date 2026/11/28
 @index INDEX
 @-------------------------------------------------------------------------------
 @node MAIN
@@ -27,15 +27,16 @@ Reference:
  @{" Labels " LINK LABELS}
  @{" Expressions " LINK EXPRESSIONS}
  @{" Pseudo operations " LINK PSEUDO_OPS}
+ @{" Macros " LINK MACROS}
 
  @{" Index " LINK INDEX}
 
 Website: @{i}https://taylorza.itch.io/nextbasic-inline-assembler@{ui}
 
-Full documentation:
+Up-to-date documentation at:
 @{i}https://github.com/taylorza/zxn-inlineasm-doc/blob/main/README.md@{ui}
 
-@{b}.asm@{ub} NextBASIC inline assembler is Copyright @( Chris Taylor.
+@{b}.asm@{ub} NextBASIC inline assembler is Copyright (C) 2026 Chris Taylor - taylorza.
 @-------------------------------------------------------------------------------
 @node ASM_INLINE
 @prev MAIN
@@ -343,6 +344,7 @@ See also: @{" LET " LINK LET}, @{" MAP " LINK MAP}, @{" VAR " LINK VAR}
  @{" INCBIN " LINK INCBIN}          Include a binary file during assembly
  @{" INCLUDE " LINK INCLUDE}         Include a text file during assembly
  @{" LET " LINK LET}             Set the value of a NextBASIC integer variable
+ @{" MACRO/ENDM " LINK MACROS}      Define a macro
  @{" MAP " LINK MAP}             Write a map file of symbols, values and types
  @{" NBRK " LINK NBRK}            Insert hardware breakpoint, triggering Next debugger
  @{" OPTIONS " LINK OPTIONS}         Select assembler configuration option
@@ -353,6 +355,7 @@ See also: @{" LET " LINK LET}, @{" MAP " LINK MAP}, @{" VAR " LINK VAR}
  @{" RELOC_START " LINK RELOC}     Mark the start of a relocation block.
  @{" RELOC_TABLE " LINK RELOC}     Emit a relocation table.
  @{" SAVENEX " LINK SAVENEX}         Save a block of memory as a ".nex" file.
+ @{" SLD " LINK SLD}             Write a source-level debug file
  @{" VAR " LINK VAR}             Declare a value which can change between passes
 @-------------------------------------------------------------------------------
 @node ALIGN
@@ -511,6 +514,12 @@ Defines a list of 16-bit words, little endian (least significant byte first).
 
 This is similar to @{b}DB@{ub} and @{b}DC@{ub}, except that each string will be terminated by a 0
 byte.
+
+@{h2}Strings
+
+A string can be put in double quotes or in single quotes.  To put the quote
+character itself in a string, write it twice.  The other kind of quote needs
+nothing special, so "a'b" and 'a"b' both work.
 
 See also: @{" ALIGN " LINK ALIGN}, @{" INCBIN " LINK INCBIN}
 @-------------------------------------------------------------------------------
@@ -809,7 +818,7 @@ documentation.
 @-------------------------------------------------------------------------------
 @node SAVENEX
 @prev RELOC
-@next VAR
+@next SLD
 @toc PSEUDO_OPS
 @{r}.asm inline assembler / Pseudo operations
 
@@ -841,9 +850,54 @@ documentation.  Information about the ".nex" file format is available online at
 
 See also: @{" OUTPUT " LINK OUTPUT}
 @-------------------------------------------------------------------------------
-@node VAR
+@node SLD
 @prev SAVENEX
-@next INDEX
+@next VAR
+@toc PSEUDO_OPS
+@{r}.asm inline assembler / Pseudo operations
+
+@{c}@{h1}SLD
+
+Write a source-level debug file:
+
+ @{b}SLD@{ub} "@{i}file@{ui}"
+
+Writes @{i}file@{ui} in the SjASMPlus SLD version 1 format, which debuggers and other
+tools can read.  It holds the @{" labels " LINK LABELS} and @{" constants " LINK EQU}, the memory model, and a
+trace for each instruction that is assembled.
+
+Like @{" MAP " LINK MAP}, the file covers the whole of the final pass, wherever the @{b}SLD@{ub}
+command is in the code.  Instructions before the @{b}SLD@{ub} command are included too.
+If the assembly fails, the file may be left only partly written.
+
+@{h2}Source locations
+
+ * Code from a file, or from an @{" INCLUDE " LINK INCLUDE}d file, refers to that file and
+   its line number.
+ * Code in a NextBASIC program refers to the file name @{b}BASIC@{ub} and the BASIC
+   line number.
+ * Code from a @{" macro " LINK MACROS} refers to the line that used the macro, not to the
+   macro's definition.
+ * Instructions on one line separated by '@{b}:@{ub}' each have their own trace, with
+   the same line number.
+
+@{h2}What is left out
+
+The file has no @{" VAR " LINK VAR} symbols, and no traces for data such as @{" DB, DW, DS " LINK DX} and
+@{" INCBIN " LINK INCBIN}.  @{" BRK " LINK BRK} and @{" NBRK " LINK NBRK} do have traces.
+
+@{h2}Banked code
+
+For code assembled to a @{" BANK " LINK BANK}, each trace names the 8K memory page that holds
+it: @{b}BANK@{ub} @{i}n@{ui} uses pages 2*@{i}n@{ui} and 2*@{i}n@{ui}+1, and the bank offset decides which of the
+two.  @{" ORG " LINK ORG} changes the run address but not the page.  Without @{b}BANK@{ub}, the memory
+mapping in use when @{b}.asm@{ub} starts is used.
+
+See also: @{" MAP " LINK MAP}
+@-------------------------------------------------------------------------------
+@node VAR
+@prev SLD
+@next MACROS
 @toc PSEUDO_OPS
 @{r}.asm inline assembler / Pseudo operations
 
@@ -871,9 +925,109 @@ calculation, this will be variable).
 
 See also: @{" LET " LINK LET}, @{" MAP " LINK MAP}
 @-------------------------------------------------------------------------------
-@node INDEX
+@node MACROS
 @prev VAR
-@toc PSEUDO_OPS
+@next INDEX
+@toc MAIN
+@{r}.asm inline assembler
+
+@{c}@{h1}Macros
+
+A macro gives a name to a group of instructions, so that you can use the group
+again and again.  A macro can have parameters, to give it different values each
+time it is used.
+
+@{h2}Defining and using a macro
+
+Start a macro with either of these, followed by any parameter names, separated
+by commas:
+
+ @{i}name@{ui} @{b}MACRO@{ub} [@{i}param1@{ui}[,@{i}param2@{ui}[,...]]]
+ @{b}MACRO@{ub} @{i}name@{ui} [@{i}param1@{ui}[,@{i}param2@{ui}[,...]]]
+
+Put the instructions after it, and end the macro with @{b}ENDM@{ub}.  Macro names and
+parameter names do not depend on case.
+
+To use the macro, write its name where an instruction would go, followed by any
+arguments, separated by commas.  A label can come before the macro name.
+
+This example is a short delay loop.  The @{i}count@{ui} parameter gives the number of
+frames, and the @{" local label " LINK LABELS} @{i}.loop@{ui} lets the macro be used more than once:
+
+  10 CLEAR $bfff
+  20 @{b}.asm@{ub}
+  30 ;@{i}wait_frames macro count@{ui}
+  40 ;@{i}        ld b,count@{ui}
+  50 ;@{i}.loop@{ui}
+  60 ;@{i}        halt@{ui}
+  70 ;@{i}        djnz .loop@{ui}
+  80 ;@{i}        endm@{ui}
+  90 ;@{i}        org $c000@{ui}
+ 100 ;@{i}        wait_frames 3@{ui}
+ 110 ;@{i}        wait_frames 5@{ui}
+ 120 ;@{i}        ret@{ui}
+ 130 RANDOMIZE USR ($c000)
+
+@{h2}Parameters and arguments
+
+ * In the macro, use each parameter by its name.
+ * An argument is put into the macro as text, so it can be a number, a
+   register, a label or an @{" expression " LINK EXPRESSIONS} such as @{b}2+1@{ub}.
+ * An argument can hold commas inside brackets or quotes, for example
+   @{b}ld hl,(table+2)@{ub} or @{b}print_str "Hello, World"@{ub}.
+
+@{h2}Local and global labels
+
+A label that starts with '@{b}.@{ub}' in the first column of the macro belongs to each
+use of the macro.  Each use gets its own copy, so a macro can hold loops and
+jumps and still be used many times.
+
+Other labels are not changed.  They are shared with the rest of the program, so
+a macro that defines a plain label such as @{i}done@{ui} can be used only once.
+
+A '@{b}.@{ub}' label in a macro is scoped to the macro's name, not to the label before
+the macro.  After the macro, '@{b}.@{ub}' labels are again scoped to the label before it.
+
+@{h2}Macros in macros
+
+A macro can use other macros, up to 4 levels deep.
+
+@{h2}Limits
+
+ Item                         Limit
+ ---------------------------  ----------------------------
+ Macro name                   24 characters
+ Parameters per macro         8
+ Parameter name               15 characters
+ Argument                     31 characters
+ Local labels per macro       16, each up to 24 characters
+ Nesting                      4 levels
+
+All macros share about 12K of memory.  That is enough for about 80 macros of 15
+lines each.
+
+@{h2}Rules
+
+ * A macro must be the first statement on its line.
+ * A macro cannot hold @{" INCLUDE " LINK INCLUDE}.
+ * Comments in a macro are not kept.
+ * A macro is defined even inside a false @{" IF " LINK IF} block.
+ * Macros are forgotten at the end of each assembly pass.
+
+@{h2}Errors
+
+If a line from a macro has an error, the message names the macro and the line in
+it.  The lines are counted from the line after the @{b}MACRO@{ub} line, for example:
+
+ @{i}Undefined symbol: macro print, line 4@{ui}
+
+The BASIC line given is the line that used the macro.
+
+See also: @{" Labels " LINK LABELS}, @{" Pseudo operations " LINK PSEUDO_OPS}
+@-------------------------------------------------------------------------------
+@node INDEX
+@prev MACROS
+@toc MAIN
 @{r}.asm inline assembler
 
 @{c}@{h1}Index
@@ -884,12 +1038,14 @@ See also: @{" LET " LINK LET}, @{" MAP " LINK MAP}
  @{" BRK " LINK BRK}
  @{" DB " LINK DX}
  @{" DC " LINK DX}
+ @{" Debug files " LINK SLD}
  @{" DS " LINK DX}
  @{" DW " LINK DX}
  @{" DZ " LINK DX}
  @{" DISPLAY " LINK DISPLAY}
   @{b}ELSE@{ub}                    @{" IF ... ELSE ... ENDIF " LINK IF}
   @{b}ENDIF@{ub}                   @{" IF ... ELSE ... ENDIF " LINK IF}
+  @{b}ENDM@{ub}                    @{" Macros " LINK MACROS}
  @{" EQU " LINK EQU}
  @{" Expressions " LINK EXPRESSIONS}
  @{" File assembly " LINK ASM_FILE}
@@ -900,6 +1056,8 @@ See also: @{" LET " LINK LET}, @{" MAP " LINK MAP}
  @{" Inline assembly " LINK ASM_INLINE}
  @{" Labels " LINK LABELS}
  @{" LET " LINK LET}
+  @{b}MACRO@{ub}                   @{" Macros " LINK MACROS}
+ @{" Macros " LINK MACROS}
  @{" MAP " LINK MAP}
  @{" NBRK " LINK NBRK}
  @{" OPTIONS " LINK OPTIONS}
@@ -911,5 +1069,6 @@ See also: @{" LET " LINK LET}, @{" MAP " LINK MAP}
   @{b}RELOC_START@{ub}             @{" RELOC_x (relocation table) " LINK RELOC}
   @{b}RELOC_TABLE@{ub}             @{" RELOC_x (relocation table) " LINK RELOC}
  @{" SAVENEX " LINK SAVENEX}
+ @{" SLD " LINK SLD}
  @{" Target locations " LINK TARGET}
  @{" VAR " LINK VAR}
