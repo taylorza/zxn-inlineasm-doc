@@ -356,7 +356,7 @@ See also: @{" LET " LINK LET}, @{" MAP " LINK MAP}, @{" VAR " LINK VAR}
  @{" RELOC_START " LINK RELOC}     Mark the start of a relocation block
  @{" RELOC_TABLE " LINK RELOC}     Emit a relocation table
  @{" SAVENEX " LINK SAVENEX}         Save a block of memory as a ".nex" file
- @{" SLD " LINK SLD}             Write a source-level debug file
+ @{" SLD " LINK SLD}             Write an SjASMPlus Source Level Debugging (SLD) file
  @{" VAR " LINK VAR}             Declare a value which can change between passes
 @-------------------------------------------------------------------------------
 @node ALIGN
@@ -692,6 +692,8 @@ along with their values in hexadecimal, and type (EQU or LABEL).
 
 All symbols will be written to the file, regardless of the location of the @{b}MAP@{ub}
 command in the code, even if they are defined later.
+
+See also: @{" SLD " LINK SLD}
 @-------------------------------------------------------------------------------
 @node NBRK
 @prev MAP
@@ -859,7 +861,7 @@ See also: @{" OUTPUT " LINK OUTPUT}
 
 @{c}@{h1}SLD
 
-Write a source-level debug file:
+Write an SjASMPlus Source Level Debugging (SLD) file:
 
  @{b}SLD@{ub} "@{i}file@{ui}"
 
@@ -873,10 +875,10 @@ If the assembly fails, the file may be left only partly written.
 
 @{h2}Source locations
 
- * Code from a file, or from an @{" INCLUDE " LINK INCLUDE}d file, refers to that file and
-   its line number.
- * Code in a NextBASIC program refers to the file name @{b}BASIC@{ub} and the BASIC
+ * Code from a file, or from an @{" INCLUDE " LINK INCLUDE}d file, refers to that file and its
    line number.
+ * Code in a NextBASIC program refers to the file name @{b}BASIC@{ub} and the BASIC line
+   number.
  * Code from a @{" macro " LINK MACROS} refers to the line that used the macro, not to the
    macro's definition.
  * Instructions on one line separated by '@{b}:@{ub}' each have their own trace, with
@@ -893,8 +895,6 @@ For code assembled to a @{" BANK " LINK BANK}, each trace names the 8K memory pa
 it: @{b}BANK@{ub} @{i}n@{ui} uses pages 2*@{i}n@{ui} and 2*@{i}n@{ui}+1, and the bank offset decides which of the
 two.  @{" ORG " LINK ORG} changes the run address but not the page.  Without @{b}BANK@{ub}, the memory
 mapping in use when @{b}.asm@{ub} starts is used.
-
-See also: @{" MAP " LINK MAP}
 @-------------------------------------------------------------------------------
 @node VAR
 @prev SLD
