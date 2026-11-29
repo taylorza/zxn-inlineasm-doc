@@ -499,9 +499,12 @@ terminated by a 0 byte.
 
 @{h2}Strings
 
-A string can be put in double quotes or in single quotes.  To put the quote
-character itself in a string, write it twice.  The other kind of quote needs
-nothing special, so "a'b" and 'a"b' both work.
+A string can be put in double quotes or in single quotes.
+
+To insert a quote into a string, it can either be specified twice, if the type
+of quotes are the same as the ones delimiting the string.  Alternatively, the
+other type of quote can be inserted directly, so @{i}'Clive''s'@{ui} and
+@{i}"Clive's"@{ui} both insert a single quote.
 
 See also: @{" ALIGN " LINK ALIGN}, @{" INCBIN " LINK INCBIN}
 @----------------------------------------------------------------------------
