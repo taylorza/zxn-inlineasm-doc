@@ -351,11 +351,11 @@ See also: @{" LET " LINK LET}, @{" MAP " LINK MAP}, @{" VAR " LINK VAR}
  @{" OPTIONS " LINK OPTIONS}         Select assembler configuration option
  @{" ORG " LINK ORG}             Set the base address for label calculation
  @{" OUTPUT " LINK OUTPUT}          Write assembled code to a file
- @{" RELOC_COUNT " LINK RELOC}     Return the number of relocations tracked.
- @{" RELOC_END " LINK RELOC}       Mark the end of a relocation block.
- @{" RELOC_START " LINK RELOC}     Mark the start of a relocation block.
- @{" RELOC_TABLE " LINK RELOC}     Emit a relocation table.
- @{" SAVENEX " LINK SAVENEX}         Save a block of memory as a ".nex" file.
+ @{" RELOC_COUNT " LINK RELOC}     Return the number of relocations tracked
+ @{" RELOC_END " LINK RELOC}       Mark the end of a relocation block
+ @{" RELOC_START " LINK RELOC}     Mark the start of a relocation block
+ @{" RELOC_TABLE " LINK RELOC}     Emit a relocation table
+ @{" SAVENEX " LINK SAVENEX}         Save a block of memory as a ".nex" file
  @{" SLD " LINK SLD}             Write a source-level debug file
  @{" VAR " LINK VAR}             Declare a value which can change between passes
 @-------------------------------------------------------------------------------
