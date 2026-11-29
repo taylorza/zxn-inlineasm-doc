@@ -29,7 +29,8 @@ Website: https://taylorza.itch.io/nextbasic-inline-assembler
 Up-to-date documentation at:
 https://github.com/taylorza/zxn-inlineasm-doc/blob/main/README.md
 
-.asm NextBASIC inline assembler is Copyright (C) 2026 Chris Taylor - taylorza.
+.asm NextBASIC inline assembler v1.0 is Copyright (C) 2024-2026 Chris Taylor -
+taylorza.
 
 ---[ ASM_INLINE ]---------------------------------------------------------------
 
