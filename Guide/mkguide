@@ -2,7 +2,7 @@
 
 # mkguide - builds the .gde and .txt versions from the .ugde source
 #
-# Uses the Python module zxngdefmt - https://github.com/mincebert/zxngdefmt
+# Uses Python module nextguidefmt - https://github.com/mincebert/nextguidefmt
 
 
-python3 -m zxngdefmt asm.ugde -o . -t asm.txt
+python3 -m nextguidefmt asm.ugde -o . -t asm.txt
