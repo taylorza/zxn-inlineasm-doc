@@ -951,75 +951,86 @@ See also: @{" LET " LINK LET}, @{" MAP " LINK MAP}
 
 @{c}@{h1}Macros
 
-A macro gives a name to a group of instructions, so that you can use the group
-again and again.  A macro can have parameters, to give it different values each
-time it is used.
+A macro gives a name to a block of instructions, allowing that block to be
+reused multiple times.  It differs from a subroutine primarily in that its use
+causes the instructions to be inserted inline each time, rather than called.
+
+A macro can also have parameters, allowing different values to be substituted in
+the generated instructions, each time it is used.
 
 @{h2}Defining and using a macro
 
-Start a macro with either of these, followed by any parameter names, separated
-by commas:
+A macro is defined by a line in either of the following formats, including any
+parameter names, separated by commas:
 
  @{i}name@{ui} @{b}MACRO@{ub} [@{i}param1@{ui}[,@{i}param2@{ui}[,...]]]
  @{b}MACRO@{ub} @{i}name@{ui} [@{i}param1@{ui}[,@{i}param2@{ui}[,...]]]
+ @{i}...@{ui}
+ @{b}ENDM@{ub}
 
-Put the instructions after it, and end the macro with @{b}ENDM@{ub}.  Macro names and
-parameter names do not depend on case.
+Follow it with the instructions ("@{i}...@{ui}") and end the macro definition with @{b}ENDM@{ub}.
+Macro and parameter names are case-insensitive.
 
-To use the macro, write its name where an instruction would go, followed by any
-arguments, separated by commas.  A label can come before the macro name.
+To use the macro, write its name in place of an instruction, followed by any
+parameters, separated by commas.  A @{" label " LINK LABELS} can come before the macro name.
+
+@{h2}Example
 
 This example is a short delay loop.  The @{i}count@{ui} parameter gives the number of
-frames, and the @{" local label " LINK LABELS} @{i}.loop@{ui} lets the macro be used more than once:
+frames, and the local label @{i}.loop@{ui} lets the macro be used more than once:
 
   10 CLEAR $bfff
-  20 @{b}.asm@{ub}
-  30 ;@{i}wait_frames macro count@{ui}
-  40 ;@{i}        ld b,count@{ui}
+  20 .asm
+  30 ;@{i}wait_frames@{ui} @{b}MACRO@{ub} @{i}count@{ui}
+  40 ;        ld b,@{i}count@{ui}
   50 ;@{i}.loop@{ui}
-  60 ;@{i}        halt@{ui}
-  70 ;@{i}        djnz .loop@{ui}
-  80 ;@{i}        endm@{ui}
-  90 ;@{i}        org $c000@{ui}
- 100 ;@{i}        wait_frames 3@{ui}
- 110 ;@{i}        wait_frames 5@{ui}
- 120 ;@{i}        ret@{ui}
- 130 RANDOMIZE USR ($c000)
+  60 ;        halt
+  70 ;        djnz @{i}.loop@{ui}
+  80 ;        @{b}ENDM@{ub}
+  90 ;
+ 100 ;        org $c000
+ 110 ;        @{i}wait_frames 3@{ui}
+ 120 ;        @{i}wait_frames 5@{ui}
+ 130 ;        ret
+ 140 RANDOMIZE USR ($c000)
 
 @{h2}Parameters and arguments
 
  * In the macro, use each parameter by its name.
- * An argument is put into the macro as text, so it can be a number, a
+
+ * A parameter is inserted into the macro as text, so it can be a number, a
    register, a label or an @{" expression " LINK EXPRESSIONS} such as @{b}2+1@{ub}.
- * An argument can hold commas inside brackets or quotes, for example
+
+ * A parameter can hold commas inside brackets or quotes, for example
    @{b}ld hl,(table+2)@{ub} or @{b}print_str "Hello, World"@{ub}.
 
 @{h2}Local and global labels
 
-A label that starts with '@{b}.@{ub}' in the first column of the macro belongs to each
-use of the macro.  Each use gets its own copy, so a macro can hold loops and
-jumps and still be used many times.
+A label starting with '@{b}.@{ub}' as the first character of the name will be local to
+that use of the macro: if the macro is used multiple times, the label belonging
+to that instance will be used for looping and jumping.
 
-Other labels are not changed.  They are shared with the rest of the program, so
-a macro that defines a plain label such as @{i}done@{ui} can be used only once.
+Labels without a leading '@{b}.@{ub}' will be global and are shared with the rest of the
+program, so a macro that defines a plain label such as @{i}done@{ui} can be used only
+once.
 
 A '@{b}.@{ub}' label in a macro is scoped to the macro's name, not to the label before
 the macro.  After the macro, '@{b}.@{ub}' labels are again scoped to the label before it.
 
-@{h2}Macros in macros
+@{h2}Using macros in macros
 
 A macro can use other macros, up to 4 levels deep.
 
 @{h2}Limits
 
- Item                         Limit
- ---------------------------  ----------------------------
- Macro name                   24 characters
- Parameters per macro         8
- Parameter name               15 characters
- Argument                     31 characters
- Local labels per macro       16, each up to 24 characters
- Nesting                      4 levels
+ Item                     Limit
+ ----------------------   ----------------------------
+ Macro name               24 characters
+ Parameters per macro     8
+ Parameter name           15 characters
+ Argument                 31 characters
+ Local labels per macro   16, each up to 24 characters
+ Nesting                  4 levels
 
 All macros share about 12K of memory.  That is enough for about 80 macros of 15
 lines each.
@@ -1027,21 +1038,22 @@ lines each.
 @{h2}Rules
 
  * A macro must be the first statement on its line.
- * A macro cannot hold @{" INCLUDE " LINK INCLUDE}.
- * Comments in a macro are not kept.
- * A macro is defined even inside a false @{" IF " LINK IF} block.
+ * A macro cannot use @{" INCLUDE " LINK INCLUDE}.
+ * Comments in a macro are not retained.
+ * A macro will be defined even inside an @{" IF " LINK IF} block ignored as false.
  * Macros are forgotten at the end of each assembly pass.
 
 @{h2}Errors
 
-If a line from a macro has an error, the message names the macro and the line in
-it.  The lines are counted from the line after the @{b}MACRO@{ub} line, for example:
+If a line from a macro has an error, the message names the macro and the line
+within it.  The lines are counted from the line after the @{b}MACRO@{ub} line, for
+example:
 
  @{i}Undefined symbol: macro print, line 4@{ui}
 
 The BASIC line given is the line that used the macro.
 
-See also: @{" Labels " LINK LABELS}, @{" Pseudo operations " LINK PSEUDO_OPS}
+See also: @{" Pseudo operations " LINK PSEUDO_OPS}
 @-------------------------------------------------------------------------------
 @node INDEX
 @prev MACROS
