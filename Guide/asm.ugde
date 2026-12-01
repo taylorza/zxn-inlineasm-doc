@@ -820,39 +820,52 @@ Write an SjASMPlus Source Level Debugging (SLD) file:
  @{b}SLD@{ub} "@{i}file@{ui}"
 
 Writes @{i}file@{ui} in the SjASMPlus SLD version 1 format, which debuggers and
-other tools can read.  It holds the @{" labels " LINK LABELS} and
-@{" constants " LINK EQU}, the memory model, and a trace for each instruction
-that is assembled.
+other tools can use to map between the corresponding parts of the source
+file(s) and generated binary.
 
-Like @{" MAP " LINK MAP}, the file covers the whole of the final pass, wherever
-the @{b}SLD@{ub} command is in the code.  Instructions before the @{b}SLD@{ub}
-command are included too.  If the assembly fails, the file may be left only
-partly written.
+It includes the @{" labels " LINK LABELS} and @{" equates " LINK EQU}
+(constants), the memory model, and a trace for each instruction that
+is assembled.
+
+Like @{" MAP " LINK MAP}, the file covers the whole of the final pass,
+regardless of the location within the code where the @{b}SLD@{ub} command is
+specified, including instructions prior to it.  If assembly fails, the file may
+be left only partially written.
 
 @{h2}Source locations
 
- * Code from a file, or from an @{" INCLUDE " LINK INCLUDE}d file, refers to that file and its
+Where the source location is listed depends on the type of file and where it is
+within that file:
+
+ * Code from a @{" file " LINK ASM_FILE}, or from an @{" INCLUDE " LINK INCLUDE}d file, refers to that file and its
    line number.
- * Code in a NextBASIC program refers to the file name @{b}BASIC@{ub} and the BASIC line
-   number.
+
+ * Code @{" inline " LINK ASM_INLINE} in a NextBASIC program refers to the filename "@{b}BASIC@{ub}" and the
+   program line number.
+
  * Code from a @{" macro " LINK MACROS} refers to the line that used the macro, not to the
    macro's definition.
+
  * Instructions on one line separated by '@{b}:@{ub}' each have their own trace, with
    the same line number.
 
-@{h2}What is left out
+@{h2}What is excluded from the trace
 
-The file has no @{" VAR " LINK VAR} symbols, and no traces for data such as
-@{" DB, DW, DS " LINK DX} and @{" INCBIN " LINK INCBIN}.  @{" BRK " LINK BRK}
-and @{" NBRK " LINK NBRK} do have traces.
+The generated file will not include mutable @{" VAR " LINK VAR} symbols nor
+traces for data such as @{" DB, DW, DS " LINK DX} and binary includes using
+@{" INCBIN " LINK INCBIN}.  @{" BRK " LINK BRK} and @{" NBRK " LINK NBRK} will
+be included in the trace.
 
 @{h2}Banked code
 
 For code assembled to a @{" BANK " LINK BANK}, each trace names the 8K memory
 page that holds it: @{b}BANK@{ub} @{i}n@{ui} uses pages 2*@{i}n@{ui} and
-2*@{i}n@{ui}+1, and the bank offset decides which of the
-two.  @{" ORG " LINK ORG} changes the run address but not the page.  Without
-@{b}BANK@{ub}, the memory mapping in use when @{b}.asm@{ub} starts is used.
+2*@{i}n@{ui}+1, and the bank offset decides which of the two.
+
+@{" ORG " LINK ORG} changes the run address but not the page.
+
+Without @{b}BANK@{ub}, the memory mapping in use when @{b}.asm@{ub} starts
+is used.
 @----------------------------------------------------------------------------
 @node VAR
 @{r}.asm inline assembler / Pseudo operations
