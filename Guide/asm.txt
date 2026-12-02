@@ -1,9 +1,9 @@
 
----[ MAIN ]--------------------------------------------------------------------
+---[ MAIN ]---------------------------------------------------------------------
 
-.asm inline assembler
+                                                           .asm inline assembler
 
-.asm inline assembler guide
+                          .asm inline assembler guide
 
 .asm is an assembler which can assemble code embedded in a NextBASIC program, or
 from a source text file.
@@ -20,21 +20,23 @@ Reference:
  <Labels>
  <Expressions>
  <Pseudo operations>
+ <Macros>
 
  <Index>
 
 Website: https://taylorza.itch.io/nextbasic-inline-assembler
 
-Full documentation:
+Up-to-date documentation at:
 https://github.com/taylorza/zxn-inlineasm-doc/blob/main/README.md
 
-.asm NextBASIC inline assembler is Copyright © Chris Taylor.
+.asm NextBASIC inline assembler v1.0 is Copyright (C) 2024-2026 Chris Taylor -
+taylorza.
 
----[ ASM_INLINE ]--------------------------------------------------------------
+---[ ASM_INLINE ]---------------------------------------------------------------
 
-.asm inline assembler
+                                                           .asm inline assembler
 
-Assembling inline code in a NextBASIC program
+                 Assembling inline code in a NextBASIC program
 
 To assemble code embedded in a NextBASIC program, .asm is used as a command, for
 example:
@@ -69,11 +71,11 @@ from the assembled code back into the containing program.
 
 See also: <INCLUDE>, <Target locations>
 
----[ ASM_FILE ]----------------------------------------------------------------
+---[ ASM_FILE ]-----------------------------------------------------------------
 
-.asm inline assembler
+                                                           .asm inline assembler
 
-Assembling code from a file
+                          Assembling code from a file
 
 In addition to <assembling code inline in NextBASIC programs>, .asm can also
 assemble code from a file, by providing it with the name of that file as an
@@ -96,11 +98,11 @@ corrupting that.  See <ORG> for more information.
 
 See also: <INCLUDE>, <OUTPUT>
 
----[ FORMAT ]------------------------------------------------------------------
+---[ FORMAT ]-------------------------------------------------------------------
 
-.asm inline assembler
+                                                           .asm inline assembler
 
-Line format
+                                  Line format
 
 Lines of assembly embedded within NextBASIC programs using .asm have the form:
 
@@ -145,11 +147,11 @@ code for .asm to process, and the second to indicate the comment.
 A comment lasts until the end of a line, so no further instructions can be
 specified, once a comment has been started.
 
----[ TARGET ]------------------------------------------------------------------
+---[ TARGET ]-------------------------------------------------------------------
 
-.asm inline assembler
+                                                           .asm inline assembler
 
-Assembly target
+                                Assembly target
 
 The assembler can write the assembled code to one of three main target
 locations:
@@ -175,11 +177,11 @@ File target
 Assembled code can be written directly to an output file by using the <OUTPUT>
 pseudo operation.
 
----[ LABELS ]------------------------------------------------------------------
+---[ LABELS ]-------------------------------------------------------------------
 
-.asm inline assembler
+                                                           .asm inline assembler
 
-Labels
+                                     Labels
 
 The assembler supports three main types of label:
 
@@ -245,11 +247,11 @@ short blocks, or jumping back to the start of the current loop.
 
 See also: <Line format>, <MAP>, <VAR>
 
----[ EXPRESSIONS ]-------------------------------------------------------------
+---[ EXPRESSIONS ]--------------------------------------------------------------
 
-.asm inline assembler
+                                                           .asm inline assembler
 
-Expressions
+                                  Expressions
 
 In all places where the assembler accepts a value, an expression can be used to
 calculate the number.
@@ -299,11 +301,11 @@ than a bracket as the parameter to the instruction, for example: "CP 0+(1+2)*3".
 
 See also: <LET>, <MAP>, <VAR>
 
----[ PSEUDO_OPS ]--------------------------------------------------------------
+---[ PSEUDO_OPS ]---------------------------------------------------------------
 
-.asm inline assembler
+                                                           .asm inline assembler
 
-Pseudo operations
+                               Pseudo operations
 
  Operation         Meaning
  ---------------   -----------------------------------------------------
@@ -322,23 +324,25 @@ Pseudo operations
  <INCBIN>          Include a binary file during assembly
  <INCLUDE>         Include a text file during assembly
  <LET>             Set the value of a NextBASIC integer variable
+ <MACRO/ENDM>      Define a macro
  <MAP>             Write a map file of symbols, values and types
  <NBRK>            Insert hardware breakpoint, triggering Next debugger
  <OPTIONS>         Select assembler configuration option
  <ORG>             Set the base address for label calculation
  <OUTPUT>          Write assembled code to a file
- <RELOC_COUNT>     Return the number of relocations tracked.
- <RELOC_END>       Mark the end of a relocation block.
- <RELOC_START>     Mark the start of a relocation block.
- <RELOC_TABLE>     Emit a relocation table.
- <SAVENEX>         Save a block of memory as a ".nex" file.
+ <RELOC_COUNT>     Return the number of relocations tracked
+ <RELOC_END>       Mark the end of a relocation block
+ <RELOC_START>     Mark the start of a relocation block
+ <RELOC_TABLE>     Emit a relocation table
+ <SAVENEX>         Save a block of memory as a ".nex" file
+ <SLD>             Write an SjASMPlus Source Level Debugging (SLD) file
  <VAR>             Declare a value which can change between passes
 
----[ ALIGN ]-------------------------------------------------------------------
+---[ ALIGN ]--------------------------------------------------------------------
 
-.asm inline assembler / Pseudo operations
+                                       .asm inline assembler / Pseudo operations
 
-ALIGN
+                                     ALIGN
 
 Pseudo operation to align the address of the next instruction:
 
@@ -351,11 +355,11 @@ bytes must be a power of 2.
 
 See also: <DS (define)>
 
----[ ASSERT ]------------------------------------------------------------------
+---[ ASSERT ]-------------------------------------------------------------------
 
-.asm inline assembler / Pseudo operations
+                                       .asm inline assembler / Pseudo operations
 
-ASSERT
+                                     ASSERT
 
 Abort assemly if an expression evaluates to false:
 
@@ -366,11 +370,11 @@ Evaluates the <expression> expr - if it results in a false (zero) value an
 
 See also: <IF ... ELSE ... ENDIF>
 
----[ BANK ]--------------------------------------------------------------------
+---[ BANK ]---------------------------------------------------------------------
 
-.asm inline assembler / Pseudo operations
+                                       .asm inline assembler / Pseudo operations
 
-BANK
+                                      BANK
 
 Set the target bank and offset for assembler output:
 
@@ -424,11 +428,11 @@ can be passed to BANK ... USR.
 
 See also: <OUTPUT>
 
----[ BRK ]---------------------------------------------------------------------
+---[ BRK ]----------------------------------------------------------------------
 
-.asm inline assembler / Pseudo operations
+                                       .asm inline assembler / Pseudo operations
 
-BRK
+                                      BRK
 
 Insert a CSpect BREAK instruction:
 
@@ -438,11 +442,11 @@ This will trigger the CSpect emulator to break into the debugger.
 
 See also: <ASSERT>, <NBRK>
 
----[ DX ]----------------------------------------------------------------------
+---[ DX ]-----------------------------------------------------------------------
 
-.asm inline assembler / Pseudo operations
+                                       .asm inline assembler / Pseudo operations
 
-Dx (define)
+                                  Dx (define)
 
 Define a block of data:
 
@@ -481,13 +485,22 @@ DZ - Define Zero-terminated String(s)
 This is similar to DB and DC, except that each string will be terminated by a 0
 byte.
 
+Strings
+
+A string can be put in double quotes or in single quotes.
+
+To insert a quote into a string, it can either be specified twice, if the type
+of quotes are the same as the ones delimiting the string.  Alternatively, the
+other type of quote can be inserted directly, so 'Clive''s' and "Clive's" both
+insert a single quote.
+
 See also: <ALIGN>, <INCBIN>
 
----[ DISPLAY ]-----------------------------------------------------------------
+---[ DISPLAY ]------------------------------------------------------------------
 
-.asm inline assembler / Pseudo operations
+                                       .asm inline assembler / Pseudo operations
 
-DISPLAY
+                                    DISPLAY
 
 Display information during the assembly process:
 
@@ -509,11 +522,11 @@ When the format is changed, it will stay in effect until altered again.
 
 See also: <OPTIONS>
 
----[ EQU ]---------------------------------------------------------------------
+---[ EQU ]----------------------------------------------------------------------
 
-.asm inline assembler / Pseudo operations
+                                       .asm inline assembler / Pseudo operations
 
-EQU
+                                      EQU
 
 Define a value which is constant between passes:
 
@@ -532,11 +545,11 @@ space between it and the ';' or start of the line, in the same manner as a
 
 See also: <LET>, <MAP>
 
----[ IF ]----------------------------------------------------------------------
+---[ IF ]-----------------------------------------------------------------------
 
-.asm inline assembler / Pseudo operations
+                                       .asm inline assembler / Pseudo operations
 
-IF ... ELSE ... ENDIF
+                             IF ... ELSE ... ENDIF
 
 Assemble a block of code conditionally:
 
@@ -557,11 +570,11 @@ alternative code blocks at runtime.
 
 See also: <ASSERT>
 
----[ INCBIN ]------------------------------------------------------------------
+---[ INCBIN ]-------------------------------------------------------------------
 
-.asm inline assembler / Pseudo operations
+                                       .asm inline assembler / Pseudo operations
 
-INCBIN
+                                     INCBIN
 
 Include binary data from a separate file:
 
@@ -573,11 +586,11 @@ the address of the included data.
 
 See also: <Dx (define)>, <INCLUDE>, <OUTPUT>
 
----[ INCLUDE ]-----------------------------------------------------------------
+---[ INCLUDE ]------------------------------------------------------------------
 
-.asm inline assembler / Pseudo operations
+                                       .asm inline assembler / Pseudo operations
 
-INCLUDE
+                                    INCLUDE
 
 Include code from a separate file:
 
@@ -592,11 +605,11 @@ NextBASIC program.  See <line format>.
 
 See also: <INCBIN>, <OUTPUT>, <Assembling code from a file>
 
----[ LET ]---------------------------------------------------------------------
+---[ LET ]----------------------------------------------------------------------
 
-.asm inline assembler / Pseudo operations
+                                       .asm inline assembler / Pseudo operations
 
-LET
+                                      LET
 
 Assign a value to a NextBASIC integer variable:
 
@@ -622,11 +635,11 @@ More information on this is given on the <BANK> page.
 
 See also: <EQU>
 
----[ MAP ]---------------------------------------------------------------------
+---[ MAP ]----------------------------------------------------------------------
 
-.asm inline assembler / Pseudo operations
+                                       .asm inline assembler / Pseudo operations
 
-MAP
+                                      MAP
 
 Write map file of symbols, values and types:
 
@@ -638,11 +651,13 @@ along with their values in hexadecimal, and type (EQU or LABEL).
 All symbols will be written to the file, regardless of the location of the MAP
 command in the code, even if they are defined later.
 
----[ NBRK ]--------------------------------------------------------------------
+See also: <SLD>
 
-.asm inline assembler / Pseudo operations
+---[ NBRK ]---------------------------------------------------------------------
 
-NBRK
+                                       .asm inline assembler / Pseudo operations
+
+                                      NBRK
 
 Insert a hardware breakpoint:
 
@@ -653,11 +668,11 @@ NEXTREG 2,8 (or REG 2,8 in NextBASIC).
 
 See also: <ASSERT>, <BRK>
 
----[ OPTIONS ]-----------------------------------------------------------------
+---[ OPTIONS ]------------------------------------------------------------------
 
-.asm inline assembler / Pseudo operations
+                                       .asm inline assembler / Pseudo operations
 
-OPTIONS
+                                    OPTIONS
 
 Select an assembler configuration option:
 
@@ -673,11 +688,11 @@ settings.  Currently available options are:
 
 See also: <DISPLAY>, <Labels>
 
----[ ORG ]---------------------------------------------------------------------
+---[ ORG ]----------------------------------------------------------------------
 
-.asm inline assembler / Pseudo operations
+                                       .asm inline assembler / Pseudo operations
 
-ORG
+                                      ORG
 
 Set the address at that point in assembly:
 
@@ -708,11 +723,11 @@ If the OUTPUT pseudo operation has been used, code will be written to the
 specified file, but the base address used for calculating labels will be set to
 addr.
 
----[ OUTPUT ]------------------------------------------------------------------
+---[ OUTPUT ]-------------------------------------------------------------------
 
-.asm inline assembler / Pseudo operations
+                                       .asm inline assembler / Pseudo operations
 
-OUTPUT
+                                     OUTPUT
 
 Write assembled code to a file:
 
@@ -726,11 +741,11 @@ specified so should typically be used at the beginning of the assembly.
 
 See also: <BANK>, <INCLUDE>, <ORG>, <SAVENEX>
 
----[ RELOC ]-------------------------------------------------------------------
+---[ RELOC ]--------------------------------------------------------------------
 
-.asm inline assembler / Pseudo operations
+                                       .asm inline assembler / Pseudo operations
 
-RELOC_x (relocation table)
+                           RELOC_x (relocation table)
 
 Generate relocation information for NextZXOS drivers:
 
@@ -752,11 +767,11 @@ table is specifically designed to support the creation of NextZXOS drivers.
 More information about how these operations are used is available in the full
 documentation.
 
----[ SAVENEX ]-----------------------------------------------------------------
+---[ SAVENEX ]------------------------------------------------------------------
 
-.asm inline assembler / Pseudo operations
+                                       .asm inline assembler / Pseudo operations
 
-SAVENEX
+                                    SAVENEX
 
 Generate a ".nex" file from the assembled code:
 
@@ -784,11 +799,66 @@ https://wiki.specnext.dev/NEX_file_format.
 
 See also: <OUTPUT>
 
----[ VAR ]---------------------------------------------------------------------
+---[ SLD ]----------------------------------------------------------------------
 
-.asm inline assembler / Pseudo operations
+                                       .asm inline assembler / Pseudo operations
 
-VAR
+                                      SLD
+
+Write an SjASMPlus Source Level Debugging (SLD) file:
+
+ SLD "file"
+
+Writes file in the SjASMPlus SLD version 1 format, which debuggers and other
+tools can use to map between the corresponding parts of the source file(s) and
+generated binary.
+
+It includes the <labels> and <equates> (constants), the memory model, and a
+trace for each instruction that is assembled.
+
+Like <MAP>, the file covers the whole of the final pass, regardless of the
+location within the code where the SLD command is specified, including
+instructions prior to it.  If assembly fails, the file may be left only
+partially written.
+
+Source locations
+
+Where the source location is listed depends on the type of file and where it is
+within that file:
+
+ * Code from a <file>, or from an <INCLUDE>d file, refers to that file and its
+   line number.
+
+ * Code <inline> in a NextBASIC program refers to the filename "BASIC" and the
+   program line number.
+
+ * Code from a <macro> refers to the line that used the macro, not to the
+   macro's definition.
+
+ * Instructions on one line separated by ':' each have their own trace, with
+   the same line number.
+
+What is excluded from the trace
+
+The generated file will not include mutable <VAR> symbols nor traces for data
+such as <DB, DW, DS> and binary includes using <INCBIN>.  <BRK> and <NBRK> will
+be included in the trace.
+
+Banked code
+
+For code assembled to a <BANK>, each trace names the 8K memory page that holds
+it: BANK n uses pages 2*n and 2*n+1, and the bank offset decides which of the
+two.
+
+<ORG> changes the run address but not the page.
+
+Without BANK, the memory mapping in use when .asm starts is used.
+
+---[ VAR ]----------------------------------------------------------------------
+
+                                       .asm inline assembler / Pseudo operations
+
+                                      VAR
 
 Declare a value which can change between passes:
 
@@ -812,11 +882,121 @@ calculation, this will be variable).
 
 See also: <LET>, <MAP>
 
----[ INDEX ]-------------------------------------------------------------------
+---[ MACROS ]-------------------------------------------------------------------
 
-.asm inline assembler
+                                                           .asm inline assembler
 
-Index
+                                     Macros
+
+A macro gives a name to a block of instructions, allowing that block to be
+reused multiple times.  It differs from a subroutine primarily in that its use
+causes the instructions to be inserted inline each time, rather than called.
+
+A macro can also have parameters, allowing different values to be substituted in
+the generated instructions, each time it is used.
+
+Defining and using a macro
+
+A macro is defined by a line in either of the following formats, including any
+parameter names, separated by commas:
+
+ name MACRO [param1[,param2[,...]]]
+ MACRO name [param1[,param2[,...]]]
+ ...
+ ENDM
+
+Follow it with the instructions ("...") and end the macro definition with ENDM.
+Macro and parameter names are case-insensitive.
+
+To use the macro, write its name in place of an instruction, followed by any
+parameters, separated by commas.  A <label> can come before the macro name.
+
+Example
+
+This example is a short delay loop.  The count parameter gives the number of
+frames, and the local label .loop lets the macro be used more than once:
+
+  10 CLEAR $bfff
+  20 .asm
+  30 ;wait_frames MACRO count
+  40 ;        ld b,count
+  50 ;.loop
+  60 ;        halt
+  70 ;        djnz .loop
+  80 ;        ENDM
+  90 ;
+ 100 ;        org $c000
+ 110 ;        wait_frames 3
+ 120 ;        wait_frames 5
+ 130 ;        ret
+ 140 RANDOMIZE USR ($c000)
+
+Parameters and arguments
+
+ * In the macro, use each parameter by its name.
+
+ * A parameter is inserted into the macro as text, so it can be a number, a
+   register, a label or an <expression> such as 2+1.
+
+ * A parameter can hold commas inside brackets or quotes, for example
+   ld hl,(table+2) or print_str "Hello, World".
+
+Local and global labels
+
+A label starting with '.' as the first character of the name will be local to
+that use of the macro: if the macro is used multiple times, the label belonging
+to that instance will be used for looping and jumping.
+
+Labels without a leading '.' will be global and are shared with the rest of the
+program, so a macro that defines a plain label such as done can be used only
+once.
+
+A '.' label in a macro is scoped to the macro's name, not to the label before
+the macro.  After the macro, '.' labels are again scoped to the label before it.
+
+Using macros in macros
+
+A macro can use other macros, up to 4 levels deep.
+
+Limits
+
+ Item                     Limit
+ ----------------------   ----------------------------
+ Macro name               24 characters
+ Parameters per macro     8
+ Parameter name           15 characters
+ Argument                 31 characters
+ Local labels per macro   16, each up to 24 characters
+ Nesting                  4 levels
+
+All macros share about 12K of memory.  That is enough for about 80 macros of 15
+lines each.
+
+Rules
+
+ * A macro must be the first statement on its line.
+ * A macro cannot use <INCLUDE>.
+ * Comments in a macro are not retained.
+ * A macro will be defined even inside an <IF> block ignored as false.
+ * Macros are forgotten at the end of each assembly pass.
+
+Errors
+
+If a line from a macro has an error, the message names the macro and the line
+within it.  The lines are counted from the line after the MACRO line, for
+example:
+
+ Undefined symbol: macro print, line 4
+
+The BASIC line given is the line that used the macro.
+
+See also: <Pseudo operations>
+
+---[ INDEX ]--------------------------------------------------------------------
+
+                                                           .asm inline assembler
+
+                                     Index
 
  <ALIGN>
  <ASSERT>
@@ -824,12 +1004,14 @@ Index
  <BRK>
  <DB>
  <DC>
+ <Debug files>
  <DS>
  <DW>
  <DZ>
  <DISPLAY>
   ELSE                    <IF ... ELSE ... ENDIF>
   ENDIF                   <IF ... ELSE ... ENDIF>
+  ENDM                    <Macros>
  <EQU>
  <Expressions>
  <File assembly>
@@ -840,6 +1022,8 @@ Index
  <Inline assembly>
  <Labels>
  <LET>
+  MACRO                   <Macros>
+ <Macros>
  <MAP>
  <NBRK>
  <OPTIONS>
@@ -851,5 +1035,6 @@ Index
   RELOC_START             <RELOC_x (relocation table)>
   RELOC_TABLE             <RELOC_x (relocation table)>
  <SAVENEX>
+ <SLD>
  <Target locations>
  <VAR>
